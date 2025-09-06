@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AI Quiz — My AI Assistant</title>
+  <style>
+    body {font-family:sans-serif; background:#f5f7fa; margin:0; padding:20px;}
+    .quiz-container {max-width:800px; margin:auto; background:white; padding:20px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.05);}
+    .question {font-weight:bold; margin-top:20px;}
+    .option {margin:8px 0;}
+    button {padding:10px 16px; border:none; background:#0f62fe; color:white; border-radius:8px; cursor:pointer;}
+    .hidden {display:none;}
+    .result {text-align:center; padding:20px;}
+    .freebie-link {display:inline-block; margin-top:12px; padding:10px 16px; background:green; color:white; text-decoration:none; border-radius:6px;}
+  </style>
+</head>
+<body>
+<div class="quiz-container">
+  <h1>AI Quiz — My AI Assistant</h1>
+  <div id="quiz"></div>
+  <div id="actions">
+    <button id="nextBtn">Next</button>
+  </div>
+  <div id="result" class="result hidden">
+    <h2>Your Score: <span id="scoreText"></span></h2>
+    <div id="freebieMsg" class="hidden">
+      🎉 Perfect! <a class="freebie-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfp2TcpnHEMxPXLGIfTK5xhkouF5SoVFIxkt29VOt61OTvkDQ/viewform" target="_blank">Claim your freebie</a>
+    </div>
+    <button onclick="startQuiz()">Retake Quiz</button>
+  </div>
+</div>
+<script>
+const TOTAL_QUESTIONS = 7;
+const questionBank = [
+{q:"What does AI stand for?",a:["Artificial Insight", "Artificial Intelligence", "Automatic Interaction"],correct:1},
+{q:"Which type of AI mimics the human brain?",a:["Neural Networks", "Rule Engines", "Search Trees"],correct:0}
+];;
+let picked = [], current = 0, answers = [];
+const quizDiv = document.getElementById('quiz');
+const nextBtn = document.getElementById('nextBtn');
+const resultDiv = document.getElementById('result');
+const scoreText = document.getElementById('scoreText');
+const freebieMsg = document.getElementById('freebieMsg');
+function startQuiz(){
+  picked = [...questionBank].sort(()=>Math.random()-0.5).slice(0,TOTAL_QUESTIONS);
+  current = 0;
+  answers = new Array(TOTAL_QUESTIONS).fill(null);
+  resultDiv.classList.add('hidden');
+  document.getElementById('actions').classList.remove('hidden');
+  renderQ();
+}
+function renderQ(){
+  const q = picked[current];
+  quizDiv.innerHTML = `<div class="question">${current+1}. ${q.q}</div>`+
+    q.a.map((opt,i)=>`<div class="option"><label><input type="radio" name="q${current}" value="${i}" ${answers[current]===i?"checked":""}> ${opt}</label></div>`).join("");
+  nextBtn.textContent = current === TOTAL_QUESTIONS-1 ? "Submit" : "Next";
+}
+nextBtn.onclick = ()=>{
+  const chosen = quizDiv.querySelector(`input[name="q${current}"]:checked`);
+  if(!chosen){alert("Please select an answer");return;}
+  answers[current] = Number(chosen.value);
+  if(current < TOTAL_QUESTIONS-1){ current++; renderQ(); }
+  else { finish(); }
+};
+function finish(){
+  let score = 0;
+  answers.forEach((ans,i)=>{ if(ans===picked[i].correct) score++; });
+  scoreText.textContent = `${score} / ${TOTAL_QUESTIONS}`;
+  if(score === TOTAL_QUESTIONS){ freebieMsg.classList.remove('hidden'); }
+  else { freebieMsg.classList.add('hidden'); }
+  document.getElementById('actions').classList.add('hidden');
+  resultDiv.classList.remove('hidden');
+}
+startQuiz();
+</script>
+</body>
+</html>
